@@ -1,14 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN" data-lang="zh">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <meta name="description" content="A bilingual public intelligence daily: verified demand, new markets, commissions, project progress, and public cases.">
+  <meta name="description" content="每日情报公开版：已验证需求、新市场、佣金与权益、项目进度与公开案例。">
   <meta name="theme-color" content="#f6f5f0">
-  <title>Fieldnote — Intelligence Daily / 每日情报</title>
+  <title>每日情报 — Fieldnote</title>
   <script>
     try {
+      const savedLang = localStorage.getItem("fieldnote-lang");
+      if (savedLang === "en" || savedLang === "zh") {
+        document.documentElement.dataset.lang = savedLang;
+        document.documentElement.lang = savedLang === "en" ? "en" : "zh-CN";
+      }
       const savedTheme = localStorage.getItem("fieldnote-theme");
       if (savedTheme === "light" || savedTheme === "dark") {
         document.documentElement.dataset.theme = savedTheme;
@@ -1306,6 +1311,54 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
+
+    /* Language toggle: one language at a time, Chinese by default. */
+    html[data-lang="zh"] .i18n-en,
+    html[data-lang="zh"] .tab-en { display: none !important; }
+    html[data-lang="en"] [lang="zh-CN"],
+    html[data-lang="en"] .i18n-zh { display: none !important; }
+    html[data-lang="zh"] body { font-family: var(--chinese); letter-spacing: .01em; }
+    html[data-lang="zh"] .hero-zh {
+      margin-top: 22px;
+      font-size: clamp(2.3rem, 5.6vw, 4.4rem);
+      line-height: 1.25;
+      letter-spacing: .04em;
+    }
+    html[data-lang="zh"] .note-zh { margin-top: 0; color: var(--ink); font-size: 19px; font-weight: 550; line-height: 1.55; }
+    html[data-lang="zh"] .card-title-zh { margin-top: 0; color: var(--ink); font-size: 21px; font-weight: 550; line-height: 1.35; }
+    html[data-lang="zh"] .tab-label .zh { font-size: 13px; font-weight: 550; color: inherit; }
+    html[data-lang="zh"] .kpi-label .zh,
+    html[data-lang="zh"] .section-heading .zh,
+    html[data-lang="zh"] .panel-heading h3 .zh,
+    html[data-lang="zh"] .badge .zh,
+    html[data-lang="zh"] .source-field .zh,
+    html[data-lang="zh"] .note-steps .zh,
+    html[data-lang="zh"] .text-link .zh { font-size: inherit; color: inherit; margin-left: 0; }
+    html[data-lang="zh"] .footer-zh { margin-top: 0; font-size: inherit; }
+    html[data-lang="zh"] .brand-subtitle [lang="zh-CN"],
+    html[data-lang="zh"] .edition [lang="zh-CN"] { letter-spacing: .2em; }
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .lang-toggle button {
+      padding: 8px 13px;
+      background: transparent;
+      border: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+      transition: background .18s, color .18s;
+    }
+    .lang-toggle button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+    .lang-toggle button:hover { color: var(--ink); }
+    @media (max-width: 430px) {
+      .header-tools { gap: 10px; }
+      .lang-toggle button { padding: 8px 10px; }
+    }
   </style>
 </head>
 <body>
@@ -1340,7 +1393,7 @@
     </defs>
   </svg>
 
-  <a class="skip-link" href="#main">Skip to content · <span lang="zh-CN">跳转至正文</span></a>
+  <a class="skip-link" href="#main"><span class="i18n-en">Skip to content ·</span> <span lang="zh-CN">跳转至正文</span></a>
 
   <header class="masthead">
     <div class="container masthead-inner">
@@ -1352,17 +1405,21 @@
         </span>
         <span>
           <span class="brand-name">fieldnote.</span>
-          <span class="brand-subtitle" style="display:block">INTELLIGENCE DAILY <span lang="zh-CN">每日情报</span></span>
+          <span class="brand-subtitle" style="display:block"><span class="i18n-en">INTELLIGENCE DAILY</span> <span lang="zh-CN">每日情报</span></span>
         </span>
       </a>
 
       <p class="edition">
         <span class="live-dot" aria-hidden="true"></span>
-        PUBLIC EDITION <span lang="zh-CN">公开版</span>
+        <span class="i18n-en">PUBLIC EDITION</span> <span lang="zh-CN">公开版</span>
       </p>
 
       <div class="header-tools">
-        <time class="header-date" datetime="2026-12-15">15 DEC 2026</time>
+        <time class="header-date" id="header-date" datetime="2026-12-15">2026年12月15日</time>
+        <div class="lang-toggle" role="group" aria-label="语言 / Language">
+          <button id="lang-zh" type="button" aria-pressed="true">中文</button>
+          <button id="lang-en" type="button" aria-pressed="false">EN</button>
+        </div>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle color theme / 切换明暗主题" title="Toggle color theme / 切换明暗主题">
           <svg class="icon" id="theme-moon" aria-hidden="true"><use href="#i-moon"/></svg>
           <svg class="icon" id="theme-sun" aria-hidden="true" hidden><use href="#i-sun"/></svg>
@@ -1375,42 +1432,42 @@
     <section class="hero" aria-labelledby="hero-title">
       <div>
         <p class="eyebrow">
-          Today’s conclusion
+          <span class="i18n-en">Today’s conclusion</span>
           <span class="eyebrow-divider" aria-hidden="true"></span>
           <span class="zh" lang="zh-CN">今日结论</span>
           <span class="eyebrow-divider" aria-hidden="true"></span>
           <time datetime="2026-12-15">2026-12-15</time>
         </p>
-        <h1 id="hero-title">
+        <h1 id="hero-title" class="i18n-en">
           <span>Demand verified.</span>
           <em>Proposal ready.</em>
         </h1>
         <p class="hero-zh" lang="zh-CN">需求已验证，提案已就绪。</p>
         <p class="hero-summary">
-          Supplier reconciliation demand is verified on PeoplePerHour. The sample and proposal are ready; submit on approval.
+          <span class="i18n-en">Supplier reconciliation demand is verified on PeoplePerHour. The sample and proposal are ready; submit on approval.</span>
           <span class="zh" lang="zh-CN">PeoplePerHour 上的供应商对账需求已验证。样例与提案已备妥，获批后提交。</span>
         </p>
       </div>
 
       <aside class="decision-note" aria-labelledby="decision-title">
         <div class="note-top">
-          <p class="eyebrow">Next action <span class="zh" lang="zh-CN">下一步</span></p>
+          <p class="eyebrow"><span class="i18n-en">Next action</span> <span class="zh" lang="zh-CN">下一步</span></p>
           <span class="note-number" aria-hidden="true">01</span>
         </div>
-        <h2 id="decision-title">Submit the reconciliation proposal on approval.</h2>
+        <h2 id="decision-title" class="i18n-en">Submit the reconciliation proposal on approval.</h2>
         <p class="note-zh" lang="zh-CN">获批后，提交供应商对账提案。</p>
         <dl class="note-steps">
           <div>
-            <dt>Prepared <span class="zh" lang="zh-CN">已准备</span></dt>
-            <dd>Sample + proposal <span class="zh" lang="zh-CN">样例与提案</span></dd>
+            <dt><span class="i18n-en">Prepared</span> <span class="zh" lang="zh-CN">已准备</span></dt>
+            <dd><span class="i18n-en">Sample + proposal</span> <span class="zh" lang="zh-CN">样例与提案</span></dd>
           </div>
           <div>
-            <dt>Before submitting <span class="zh" lang="zh-CN">提交前提</span></dt>
-            <dd>Approval <span class="zh" lang="zh-CN">获得批准</span></dd>
+            <dt><span class="i18n-en">Before submitting</span> <span class="zh" lang="zh-CN">提交前提</span></dt>
+            <dd><span class="i18n-en">Approval</span> <span class="zh" lang="zh-CN">获得批准</span></dd>
           </div>
         </dl>
         <a class="text-link" href="#workspace" data-open-view="today">
-          Today’s actions <span class="zh" lang="zh-CN">查看今日行动</span>
+          <span class="i18n-en">Today’s actions</span> <span class="zh" lang="zh-CN">查看今日行动</span>
           <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
         </a>
       </aside>
@@ -1419,35 +1476,35 @@
     <section class="kpi-strip" aria-label="Current project indicators / 当前项目指标">
       <div class="kpi">
         <p class="kpi-value">$0</p>
-        <p class="kpi-label">Income to date <span class="zh" lang="zh-CN">累计收入</span></p>
+        <p class="kpi-label"><span class="i18n-en">Income to date</span> <span class="zh" lang="zh-CN">累计收入</span></p>
       </div>
       <div class="kpi">
         <p class="kpi-value">2</p>
-        <p class="kpi-label">Skills live <span class="zh" lang="zh-CN">已上线技能</span></p>
-        <p class="kpi-context">Agensi · 0 sales yet <span class="zh" lang="zh-CN">暂无销售</span></p>
+        <p class="kpi-label"><span class="i18n-en">Skills live</span> <span class="zh" lang="zh-CN">已上线技能</span></p>
+        <p class="kpi-context">Agensi<span class="i18n-en"> · 0 sales yet</span> <span class="zh" lang="zh-CN">· 暂无销售</span></p>
       </div>
       <div class="kpi">
         <p class="kpi-value">8</p>
-        <p class="kpi-label">Workbench sources <span class="zh" lang="zh-CN">工作台来源</span></p>
+        <p class="kpi-label"><span class="i18n-en">Workbench sources</span> <span class="zh" lang="zh-CN">工作台来源</span></p>
       </div>
       <div class="kpi">
         <p class="kpi-value">9</p>
-        <p class="kpi-label">Workbench signals <span class="zh" lang="zh-CN">工作台信号</span></p>
+        <p class="kpi-label"><span class="i18n-en">Workbench signals</span> <span class="zh" lang="zh-CN">工作台信号</span></p>
       </div>
     </section>
 
     <section class="workspace" id="workspace" aria-labelledby="workspace-title">
       <div class="workspace-toolbar">
         <div>
-          <h2 class="section-heading" id="workspace-title">The daily desk <span class="zh" lang="zh-CN">情报工作台</span></h2>
-          <p class="section-kicker">Signals, decisions, and work in progress. <span class="zh" lang="zh-CN">信号、决策与项目进展。</span></p>
+          <h2 class="section-heading" id="workspace-title"><span class="i18n-en">The daily desk</span> <span class="zh" lang="zh-CN">情报工作台</span></h2>
+          <p class="section-kicker"><span class="i18n-en">Signals, decisions, and work in progress.</span> <span class="zh" lang="zh-CN">信号、决策与项目进展。</span></p>
         </div>
         <div class="workspace-tools">
           <div class="search-box" role="search" aria-label="Search intelligence / 搜索情报">
             <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-            <label class="sr-only" for="search">Search all views and sources / 搜索所有视图与来源</label>
-            <input id="search" type="search" placeholder="Search signals… 搜索情报与来源" autocomplete="off" spellcheck="false" aria-describedby="search-hint" enterkeyhint="search">
-            <span class="sr-only" id="search-hint">Filters entries in all five views and the source register. A matching view opens automatically. Press / to focus search. 搜索会筛选五个视图及来源列表，并自动打开包含匹配条目的视图。</span>
+            <label class="sr-only" for="search"><span class="i18n-en">Search all views and sources</span><span class="i18n-zh" lang="zh-CN">搜索所有视图与来源</span></label>
+            <input id="search" type="search" placeholder="搜索情报与来源…" autocomplete="off" spellcheck="false" aria-describedby="search-hint" enterkeyhint="search">
+            <span class="sr-only" id="search-hint"><span class="i18n-en">Filters entries in all five views and the source register. A matching view opens automatically. Press / to focus search.</span><span class="i18n-zh" lang="zh-CN">搜索会筛选五个视图及来源列表，并自动打开包含匹配条目的视图。按 / 聚焦搜索框。</span></span>
             <kbd id="search-shortcut" aria-hidden="true">/</kbd>
             <button class="clear-search" id="clear-search" type="button" aria-label="Clear search / 清除搜索" hidden>
               <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
@@ -1455,14 +1512,14 @@
           </div>
           <details class="status-key" id="status-key">
             <summary>
-              Status <span class="zh" lang="zh-CN">图例</span>
+              <span class="i18n-en">Status</span> <span class="zh" lang="zh-CN">图例</span>
               <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
             </summary>
             <ul class="status-key-menu" aria-label="Status legend / 状态图例">
-              <li><span class="badge badge-progress"><span class="zh" lang="zh-CN">进行中</span> In progress</span></li>
-              <li><span class="badge badge-verify"><span class="zh" lang="zh-CN">待验证</span> To verify</span></li>
-              <li><span class="badge"><span class="zh" lang="zh-CN">已淘汰</span> Eliminated</span></li>
-              <li><span class="badge badge-pending"><span class="zh" lang="zh-CN">待审核</span> Pending</span></li>
+              <li><span class="badge badge-progress"><span class="zh" lang="zh-CN">进行中</span> <span class="i18n-en">In progress</span></span></li>
+              <li><span class="badge badge-verify"><span class="zh" lang="zh-CN">待验证</span> <span class="i18n-en">To verify</span></span></li>
+              <li><span class="badge"><span class="zh" lang="zh-CN">已淘汰</span> <span class="i18n-en">Eliminated</span></span></li>
+              <li><span class="badge badge-pending"><span class="zh" lang="zh-CN">待审核</span> <span class="i18n-en">Pending</span></span></li>
             </ul>
           </details>
         </div>
@@ -1471,75 +1528,75 @@
       <div class="tabs" role="tablist" aria-label="Intelligence views / 情报视图" aria-orientation="horizontal">
         <button class="tab" type="button" role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true" tabindex="0" data-view="today">
           <span class="tab-number">01</span>
-          <span class="tab-label"><span class="tab-en">Today</span><span class="zh" lang="zh-CN">今天做什么</span></span>
+          <span class="tab-label"><span class="tab-en"><span class="i18n-en">Today</span></span><span class="zh" lang="zh-CN">今天做什么</span></span>
           <span class="tab-count" aria-hidden="true">2</span>
         </button>
         <button class="tab" type="button" role="tab" id="tab-markets" aria-controls="panel-markets" aria-selected="false" tabindex="-1" data-view="markets">
           <span class="tab-number">02</span>
-          <span class="tab-label"><span class="tab-en">New Markets</span><span class="zh" lang="zh-CN">新市场</span></span>
+          <span class="tab-label"><span class="tab-en"><span class="i18n-en">New Markets</span></span><span class="zh" lang="zh-CN">新市场</span></span>
           <span class="tab-count" aria-hidden="true">1</span>
         </button>
         <button class="tab" type="button" role="tab" id="tab-commissions" aria-controls="panel-commissions" aria-selected="false" tabindex="-1" data-view="commissions">
           <span class="tab-number">03</span>
-          <span class="tab-label"><span class="tab-en">Commissions</span><span class="zh" lang="zh-CN">佣金与权益</span></span>
+          <span class="tab-label"><span class="tab-en"><span class="i18n-en">Commissions</span></span><span class="zh" lang="zh-CN">佣金与权益</span></span>
           <span class="tab-count" aria-hidden="true">3</span>
         </button>
         <button class="tab" type="button" role="tab" id="tab-progress" aria-controls="panel-progress" aria-selected="false" tabindex="-1" data-view="progress">
           <span class="tab-number">04</span>
-          <span class="tab-label"><span class="tab-en">Progress</span><span class="zh" lang="zh-CN">项目进度</span></span>
+          <span class="tab-label"><span class="tab-en"><span class="i18n-en">Progress</span></span><span class="zh" lang="zh-CN">项目进度</span></span>
           <span class="tab-count" aria-hidden="true">3</span>
         </button>
         <button class="tab" type="button" role="tab" id="tab-cases" aria-controls="panel-cases" aria-selected="false" tabindex="-1" data-view="cases">
           <span class="tab-number">05</span>
-          <span class="tab-label"><span class="tab-en">Cases</span><span class="zh" lang="zh-CN">公开案例</span></span>
+          <span class="tab-label"><span class="tab-en"><span class="i18n-en">Cases</span></span><span class="zh" lang="zh-CN">公开案例</span></span>
           <span class="tab-count" aria-hidden="true">2</span>
         </button>
       </div>
 
       <div class="search-feedback">
         <p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
-        <a id="source-results-link" href="#sources" hidden>Matching sources <span class="zh" lang="zh-CN">查看匹配来源</span> ↓</a>
+        <a id="source-results-link" href="#sources" hidden><span class="i18n-en">Matching sources</span> <span class="zh" lang="zh-CN">查看匹配来源</span> ↓</a>
       </div>
 
       <section class="panel" id="panel-today" role="tabpanel" aria-labelledby="tab-today" tabindex="0">
         <div class="panel-heading">
-          <h3>Today’s actions <span class="zh" lang="zh-CN">今日行动</span></h3>
+          <h3><span class="i18n-en">Today’s actions</span> <span class="zh" lang="zh-CN">今日行动</span></h3>
           <span class="panel-index" aria-hidden="true">01 / 05</span>
         </div>
         <div class="card-grid two today-grid">
           <article class="card card-featured search-card">
             <div class="card-top">
               <p class="card-origin">PeoplePerHour</p>
-              <span class="badge badge-progress"><span class="zh" lang="zh-CN">进行中</span> In progress</span>
+              <span class="badge badge-progress"><span class="zh" lang="zh-CN">进行中</span> <span class="i18n-en">In progress</span></span>
             </div>
-            <h4>Supplier reconciliation</h4>
+            <h4 class="i18n-en">Supplier reconciliation</h4>
             <p class="card-title-zh" lang="zh-CN">供应商对账服务</p>
             <p class="card-copy">
-              Demand verified on PeoplePerHour. Sample + proposal ready.
+              <span class="i18n-en">Demand verified on PeoplePerHour. Sample + proposal ready.</span>
               <span class="zh" lang="zh-CN">PeoplePerHour 上的需求已验证，样例与提案已准备就绪。</span>
             </p>
             <div class="metric-pair">
               <div class="metric">
                 <p class="metric-value">24</p>
-                <p class="metric-label">proposals <span class="zh" lang="zh-CN">份提案</span></p>
+                <p class="metric-label"><span class="i18n-en">proposals</span> <span class="zh" lang="zh-CN">份提案</span></p>
               </div>
               <div class="metric">
                 <p class="metric-value">~24</p>
-                <p class="metric-label">days left <span class="zh" lang="zh-CN">天剩余</span></p>
+                <p class="metric-label"><span class="i18n-en">days left</span> <span class="zh" lang="zh-CN">天剩余</span></p>
               </div>
             </div>
             <div class="next-action">
               <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
               <div>
-                <p class="action-label">Next / <span lang="zh-CN">下一步</span></p>
-                <p class="action-copy">Submit on approval.<span class="zh" lang="zh-CN">获批后提交。</span></p>
+                <p class="action-label"><span class="i18n-en">Next /</span> <span lang="zh-CN">下一步</span></p>
+                <p class="action-copy"><span class="i18n-en">Submit on approval.</span><span class="zh" lang="zh-CN">获批后提交。</span></p>
               </div>
             </div>
             <div class="card-footer">
               <a class="text-link" href="https://www.peopleperhour.com/freelance-jobs/business/finance-accounting/reconcile-one-supplier-account-using-sap-s-4hana-and-excel-4533981" target="_blank" rel="noopener noreferrer">
-                View listing <span class="zh" lang="zh-CN">查看需求</span>
+                <span class="i18n-en">View listing</span> <span class="zh" lang="zh-CN">查看需求</span>
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-                <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+                <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
               </a>
             </div>
           </article>
@@ -1547,40 +1604,40 @@
           <article class="card search-card">
             <div class="card-top">
               <p class="card-origin">Superteam Earn</p>
-              <span class="badge badge-verify"><span class="zh" lang="zh-CN">待验证</span> To verify</span>
+              <span class="badge badge-verify"><span class="zh" lang="zh-CN">待验证</span> <span class="i18n-en">To verify</span></span>
             </div>
-            <h4>Transit content bounty</h4>
+            <h4 class="i18n-en">Transit content bounty</h4>
             <p class="card-title-zh" lang="zh-CN">Transit 内容悬赏</p>
             <p class="card-copy">
-              Superteam Transit content bounty. Draft prepared; fact-check before submit.
+              <span class="i18n-en">Superteam Transit content bounty. Draft prepared; fact-check before submit.</span>
               <span class="zh" lang="zh-CN">Superteam Transit 内容悬赏草稿已准备，提交前需完成事实核查。</span>
             </p>
             <div class="deadline">
               <time datetime="2026-12-28">2026-12-28</time>
-              <p class="metric-label">Submission deadline <span class="zh" lang="zh-CN">提交截止日期</span></p>
+              <p class="metric-label"><span class="i18n-en">Submission deadline</span> <span class="zh" lang="zh-CN">提交截止日期</span></p>
             </div>
             <div class="next-action">
               <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
               <div>
-                <p class="action-label">Next / <span lang="zh-CN">下一步</span></p>
-                <p class="action-copy">Fact-check before submit.<span class="zh" lang="zh-CN">提交前完成事实核查。</span></p>
+                <p class="action-label"><span class="i18n-en">Next /</span> <span lang="zh-CN">下一步</span></p>
+                <p class="action-copy"><span class="i18n-en">Fact-check before submit.</span><span class="zh" lang="zh-CN">提交前完成事实核查。</span></p>
               </div>
             </div>
             <div class="card-footer">
               <a class="text-link" href="https://superteam.fun/earn/listing/create-and-earn-with-transit-share-your-trading-experience" target="_blank" rel="noopener noreferrer">
-                View bounty <span class="zh" lang="zh-CN">查看悬赏</span>
+                <span class="i18n-en">View bounty</span> <span class="zh" lang="zh-CN">查看悬赏</span>
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-                <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+                <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
               </a>
             </div>
           </article>
         </div>
-        <p class="empty-state" hidden>No matching entries in this view. Try another search or view.<span class="zh" lang="zh-CN">此视图暂无匹配条目，请更换关键词或切换视图。</span></p>
+        <p class="empty-state" hidden><span class="i18n-en">No matching entries in this view. Try another search or view.</span><span class="zh" lang="zh-CN">此视图暂无匹配条目，请更换关键词或切换视图。</span></p>
       </section>
 
       <section class="panel" id="panel-markets" role="tabpanel" aria-labelledby="tab-markets" tabindex="0" hidden>
         <div class="panel-heading">
-          <h3>A market to examine <span class="zh" lang="zh-CN">待验证的市场机会</span></h3>
+          <h3><span class="i18n-en">A market to examine</span> <span class="zh" lang="zh-CN">待验证的市场机会</span></h3>
           <span class="panel-index" aria-hidden="true">02 / 05</span>
         </div>
         <div class="card-grid">
@@ -1588,19 +1645,19 @@
             <div>
               <div class="card-top">
                 <p class="card-origin">Apify Store</p>
-                <span class="badge badge-verify"><span class="zh" lang="zh-CN">待验证</span> To verify</span>
+                <span class="badge badge-verify"><span class="zh" lang="zh-CN">待验证</span> <span class="i18n-en">To verify</span></span>
               </div>
-              <h4>Apify Store</h4>
+              <h4 class="i18n-en">Apify Store</h4>
               <p class="card-title-zh" lang="zh-CN">垂直领域 Actor 机会</p>
               <p class="card-copy">
-                Vertical actor opportunity. KYC / payout to verify.
+                <span class="i18n-en">Vertical actor opportunity. KYC / payout to verify.</span>
                 <span class="zh" lang="zh-CN">存在垂直领域 Actor 机会；KYC 与结算信息待验证。</span>
               </p>
               <div class="card-footer">
                 <a class="text-link" href="https://apify.com/store" target="_blank" rel="noopener noreferrer">
-                  Explore the store <span class="zh" lang="zh-CN">查看市场</span>
+                  <span class="i18n-en">Explore the store</span> <span class="zh" lang="zh-CN">查看市场</span>
                   <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-                  <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+                  <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
                 </a>
               </div>
             </div>
@@ -1608,49 +1665,49 @@
               <div class="metric-pair">
                 <div class="metric">
                   <p class="metric-value">4,500+</p>
-                  <p class="metric-label">developers <span class="zh" lang="zh-CN">开发者</span></p>
+                  <p class="metric-label"><span class="i18n-en">developers</span> <span class="zh" lang="zh-CN">开发者</span></p>
                 </div>
                 <div class="metric">
-                  <p class="metric-value">$1.7M<small>/mo</small></p>
-                  <p class="metric-label">creator payouts reported <span class="zh" lang="zh-CN">据报告的每月创作者付款</span></p>
+                  <p class="metric-value">$1.7M<small><span class="i18n-en">/mo</span><span class="i18n-zh" lang="zh-CN">/月</span></small></p>
+                  <p class="metric-label"><span class="i18n-en">creator payouts reported</span> <span class="zh" lang="zh-CN">据报告的每月创作者付款</span></p>
                 </div>
               </div>
               <p class="market-opportunity">
-                Verify KYC and payout details.
+                <span class="i18n-en">Verify KYC and payout details.</span>
                 <span class="zh" lang="zh-CN">核实身份验证与结算详情。</span>
               </p>
             </div>
           </article>
         </div>
-        <p class="empty-state" hidden>No matching entries in this view. Try another search or view.<span class="zh" lang="zh-CN">此视图暂无匹配条目，请更换关键词或切换视图。</span></p>
+        <p class="empty-state" hidden><span class="i18n-en">No matching entries in this view. Try another search or view.</span><span class="zh" lang="zh-CN">此视图暂无匹配条目，请更换关键词或切换视图。</span></p>
       </section>
 
       <section class="panel" id="panel-commissions" role="tabpanel" aria-labelledby="tab-commissions" tabindex="0" hidden>
         <div class="panel-heading">
-          <h3>Commission terms &amp; status <span class="zh" lang="zh-CN">佣金条款与当前状态</span></h3>
+          <h3><span class="i18n-en">Commission terms &amp; status</span> <span class="zh" lang="zh-CN">佣金条款与当前状态</span></h3>
           <span class="panel-index" aria-hidden="true">03 / 05</span>
         </div>
-        <p class="disclosure-inline">Affiliate links may earn commission.<span class="zh" lang="zh-CN">联盟链接可能带来佣金。</span></p>
+        <p class="disclosure-inline"><span class="i18n-en">Affiliate links may earn commission.</span><span class="zh" lang="zh-CN">联盟链接可能带来佣金。</span></p>
         <div class="card-grid three">
           <article class="card commission-card search-card">
             <div class="card-top">
               <p class="card-origin">ElevenLabs</p>
-              <span class="badge badge-progress"><span class="zh" lang="zh-CN">进行中</span> In progress</span>
+              <span class="badge badge-progress"><span class="zh" lang="zh-CN">进行中</span> <span class="i18n-en">In progress</span></span>
             </div>
-            <h4>ElevenLabs affiliate</h4>
+            <h4 class="i18n-en">ElevenLabs affiliate</h4>
             <p class="card-title-zh" lang="zh-CN">ElevenLabs 联盟计划</p>
-            <p class="commission-rate">22% <small>× 12 months</small></p>
-            <p class="rate-caption">Affiliate active.<span class="zh" lang="zh-CN">联盟资格已生效；22% × 12 个月。</span></p>
+            <p class="commission-rate">22% <small><span class="i18n-en">× 12 months</span><span class="i18n-zh" lang="zh-CN">× 12 个月</span></small></p>
+            <p class="rate-caption"><span class="i18n-en">Affiliate active.</span><span class="zh" lang="zh-CN">联盟资格已生效；22% × 12 个月。</span></p>
             <div class="facts">
-              <p class="fact">~90-day commission confirmation<span class="zh" lang="zh-CN">佣金确认约需 90 天</span></p>
-              <p class="fact">Balance <strong>$0</strong><span class="zh" lang="zh-CN">余额 $0</span></p>
-              <p class="fact">14-day promotion validation<span class="zh" lang="zh-CN">14 天推广验证</span></p>
+              <p class="fact"><span class="i18n-en">~90-day commission confirmation</span><span class="zh" lang="zh-CN">佣金确认约需 90 天</span></p>
+              <p class="fact"><span class="i18n-en">Balance</span> <strong>$0</strong><span class="zh" lang="zh-CN">余额 $0</span></p>
+              <p class="fact"><span class="i18n-en">14-day promotion validation</span><span class="zh" lang="zh-CN">14 天推广验证</span></p>
             </div>
             <div class="card-footer">
               <a class="text-link" href="https://try.elevenlabs.io/20a9m7j5g9qs" target="_blank" rel="sponsored noopener noreferrer">
-                Affiliate link <span class="zh" lang="zh-CN">联盟链接</span>
+                <span class="i18n-en">Affiliate link</span> <span class="zh" lang="zh-CN">联盟链接</span>
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-                <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+                <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
               </a>
             </div>
           </article>
@@ -1658,21 +1715,21 @@
           <article class="card commission-card search-card">
             <div class="card-top">
               <p class="card-origin">Apify</p>
-              <span class="badge badge-pending"><span class="zh" lang="zh-CN">待审核</span> Pending</span>
+              <span class="badge badge-pending"><span class="zh" lang="zh-CN">待审核</span> <span class="i18n-en">Pending</span></span>
             </div>
-            <h4>Apify Partners</h4>
+            <h4 class="i18n-en">Apify Partners</h4>
             <p class="card-title-zh" lang="zh-CN">Apify 合作伙伴计划</p>
             <p class="commission-rate">20% <small>→</small> 30%</p>
-            <p class="rate-caption">20% first 3 months, then 30%.<span class="zh" lang="zh-CN">前 3 个月 20%，之后 30%。</span></p>
+            <p class="rate-caption"><span class="i18n-en">20% first 3 months, then 30%.</span><span class="zh" lang="zh-CN">前 3 个月 20%，之后 30%。</span></p>
             <div class="facts">
-              <p class="fact">Cap <strong>$2,500/customer</strong><span class="zh" lang="zh-CN">每位客户佣金上限 $2,500</span></p>
-              <p class="fact">Application pending review.<span class="zh" lang="zh-CN">申请等待审核。</span></p>
+              <p class="fact"><span class="i18n-en">Cap</span> <strong><span class="i18n-en">$2,500/customer</span></strong><span class="zh" lang="zh-CN">每位客户佣金上限 $2,500</span></p>
+              <p class="fact"><span class="i18n-en">Application pending review.</span><span class="zh" lang="zh-CN">申请等待审核。</span></p>
             </div>
             <div class="card-footer">
               <a class="text-link" href="https://apify.com/partners" target="_blank" rel="noopener noreferrer">
-                Partner program <span class="zh" lang="zh-CN">合作伙伴计划</span>
+                <span class="i18n-en">Partner program</span> <span class="zh" lang="zh-CN">合作伙伴计划</span>
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-                <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+                <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
               </a>
             </div>
           </article>
@@ -1680,83 +1737,83 @@
           <article class="card commission-card search-card">
             <div class="card-top">
               <p class="card-origin">n8n</p>
-              <span class="badge badge-pending"><span class="zh" lang="zh-CN">待审核</span> Pending</span>
+              <span class="badge badge-pending"><span class="zh" lang="zh-CN">待审核</span> <span class="i18n-en">Pending</span></span>
             </div>
-            <h4>n8n affiliate</h4>
+            <h4 class="i18n-en">n8n affiliate</h4>
             <p class="card-title-zh" lang="zh-CN">n8n 联盟计划</p>
-            <p class="commission-rate">30% <small>× 12 months</small></p>
-            <p class="rate-caption">Cloud only.<span class="zh" lang="zh-CN">仅限云服务；30% × 12 个月。</span></p>
+            <p class="commission-rate">30% <small><span class="i18n-en">× 12 months</span><span class="i18n-zh" lang="zh-CN">× 12 个月</span></small></p>
+            <p class="rate-caption"><span class="i18n-en">Cloud only.</span><span class="zh" lang="zh-CN">仅限云服务；30% × 12 个月。</span></p>
             <div class="facts">
-              <p class="fact"><strong>EUR100</strong> threshold<span class="zh" lang="zh-CN">结算门槛 EUR100</span></p>
-              <p class="fact">Application declined; inquiry sent.<span class="zh" lang="zh-CN">申请已被拒绝，已发送询问。</span></p>
-              <p class="fact">Public workflow repo published.<span class="zh" lang="zh-CN">公开工作流仓库已发布。</span></p>
+              <p class="fact"><strong>EUR100</strong> <span class="i18n-en">threshold</span><span class="zh" lang="zh-CN">结算门槛 EUR100</span></p>
+              <p class="fact"><span class="i18n-en">Application declined; inquiry sent.</span><span class="zh" lang="zh-CN">申请已被拒绝，已发送询问。</span></p>
+              <p class="fact"><span class="i18n-en">Public workflow repo published.</span><span class="zh" lang="zh-CN">公开工作流仓库已发布。</span></p>
             </div>
             <div class="card-footer">
               <a class="text-link" href="https://n8n.io/affiliate" target="_blank" rel="noopener noreferrer">
-                Affiliate program <span class="zh" lang="zh-CN">联盟计划</span>
+                <span class="i18n-en">Affiliate program</span> <span class="zh" lang="zh-CN">联盟计划</span>
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-                <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+                <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
               </a>
             </div>
           </article>
         </div>
-        <p class="empty-state" hidden>No matching entries in this view. Try another search or view.<span class="zh" lang="zh-CN">此视图暂无匹配条目，请更换关键词或切换视图。</span></p>
+        <p class="empty-state" hidden><span class="i18n-en">No matching entries in this view. Try another search or view.</span><span class="zh" lang="zh-CN">此视图暂无匹配条目，请更换关键词或切换视图。</span></p>
       </section>
 
       <section class="panel" id="panel-progress" role="tabpanel" aria-labelledby="tab-progress" tabindex="0" hidden>
         <div class="panel-heading">
-          <h3>Project progress <span class="zh" lang="zh-CN">项目进度</span></h3>
+          <h3><span class="i18n-en">Project progress</span> <span class="zh" lang="zh-CN">项目进度</span></h3>
           <span class="panel-index" aria-hidden="true">04 / 05</span>
         </div>
         <div class="card-grid three">
           <article class="card project-card search-card">
             <div class="card-top"><p class="card-origin">Agensi</p></div>
-            <h4>Agent skills marketplaces</h4>
+            <h4 class="i18n-en">Agent skills marketplaces</h4>
             <p class="card-title-zh" lang="zh-CN">Agent 技能市场</p>
-            <p class="project-number">2 <small>skills live</small></p>
+            <p class="project-number">2 <small><span class="i18n-en">skills live</span><span class="i18n-zh" lang="zh-CN">项技能已上线</span></small></p>
             <p class="card-copy"><span class="zh" lang="zh-CN">2 项技能已上线。</span></p>
             <div class="project-bottom">
-              <p>0 sales yet.<span class="zh" lang="zh-CN">暂时没有销售。</span></p>
+              <p><span class="i18n-en">0 sales yet.</span><span class="zh" lang="zh-CN">暂时没有销售。</span></p>
             </div>
           </article>
 
           <article class="card project-card search-card">
-            <div class="card-top"><p class="card-origin">Data reconciliation / <span lang="zh-CN">数据对账</span></p></div>
-            <h4>Data reconciliation service</h4>
+            <div class="card-top"><p class="card-origin"><span class="i18n-en">Data reconciliation /</span> <span lang="zh-CN">数据对账</span></p></div>
+            <h4 class="i18n-en">Data reconciliation service</h4>
             <p class="card-title-zh" lang="zh-CN">数据对账服务</p>
             <ul class="ready-list">
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Sample pack ready <span class="zh" lang="zh-CN">样例包已就绪</span></span></li>
-              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>Proposal ready <span class="zh" lang="zh-CN">提案已就绪</span></span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><span class="i18n-en">Sample pack ready</span> <span class="zh" lang="zh-CN">样例包已就绪</span></span></li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><span class="i18n-en">Proposal ready</span> <span class="zh" lang="zh-CN">提案已就绪</span></span></li>
             </ul>
             <div class="project-bottom">
-              <p>Sample pack + proposal ready.<span class="zh" lang="zh-CN">样例包与提案已准备完成。</span></p>
+              <p><span class="i18n-en">Sample pack + proposal ready.</span><span class="zh" lang="zh-CN">样例包与提案已准备完成。</span></p>
             </div>
           </article>
 
           <article class="card project-card search-card">
-            <div class="card-top"><p class="card-origin">Intelligence / <span lang="zh-CN">情报</span></p></div>
-            <h4>Intelligence workbench</h4>
+            <div class="card-top"><p class="card-origin"><span class="i18n-en">Intelligence /</span> <span lang="zh-CN">情报</span></p></div>
+            <h4 class="i18n-en">Intelligence workbench</h4>
             <p class="card-title-zh" lang="zh-CN">情报工作台</p>
             <div class="workbench-metrics">
-              <p><strong>8</strong><span>sources</span><span class="zh" lang="zh-CN">来源</span></p>
-              <p><strong>9</strong><span>signals</span><span class="zh" lang="zh-CN">信号</span></p>
-              <p><strong>5</strong><span>views</span><span class="zh" lang="zh-CN">视图</span></p>
+              <p><strong>8</strong><span><span class="i18n-en">sources</span></span><span class="zh" lang="zh-CN">来源</span></p>
+              <p><strong>9</strong><span><span class="i18n-en">signals</span></span><span class="zh" lang="zh-CN">信号</span></p>
+              <p><strong>5</strong><span><span class="i18n-en">views</span></span><span class="zh" lang="zh-CN">视图</span></p>
             </div>
             <div class="project-bottom">
-              <p>Five views; offline update verified.<span class="zh" lang="zh-CN">五个视图，离线更新已验证。</span></p>
+              <p><span class="i18n-en">Five views; offline update verified.</span><span class="zh" lang="zh-CN">五个视图，离线更新已验证。</span></p>
             </div>
           </article>
         </div>
-        <p class="empty-state" hidden>No matching entries in this view. Try another search or view.<span class="zh" lang="zh-CN">此视图暂无匹配条目，请更换关键词或切换视图。</span></p>
+        <p class="empty-state" hidden><span class="i18n-en">No matching entries in this view. Try another search or view.</span><span class="zh" lang="zh-CN">此视图暂无匹配条目，请更换关键词或切换视图。</span></p>
         <div class="income-note">
-          <p>Income to date <span class="zh" lang="zh-CN">累计收入</span></p>
+          <p><span class="i18n-en">Income to date</span> <span class="zh" lang="zh-CN">累计收入</span></p>
           <strong>$0</strong>
         </div>
       </section>
 
       <section class="panel" id="panel-cases" role="tabpanel" aria-labelledby="tab-cases" tabindex="0" hidden>
         <div class="panel-heading">
-          <h3>Public cases <span class="zh" lang="zh-CN">公开案例</span></h3>
+          <h3><span class="i18n-en">Public cases</span> <span class="zh" lang="zh-CN">公开案例</span></h3>
           <span class="panel-index" aria-hidden="true">05 / 05</span>
         </div>
         <div class="card-grid two">
@@ -1765,25 +1822,25 @@
               <div class="trace-diagram">
                 <div class="trace-inputs">
                   <div class="trace-box">SAP</div>
-                  <div class="trace-box">Statement</div>
+                  <div class="trace-box"><span class="i18n-en">Statement</span><span class="i18n-zh" lang="zh-CN">对账单</span></div>
                 </div>
                 <div class="trace-lines"></div>
                 <div class="trace-stem"></div>
                 <div class="trace-result">
-                  <span>Exceptions <span lang="zh-CN">差异</span></span>
+                  <span><span class="i18n-en">Exceptions</span> <span lang="zh-CN">差异</span></span>
                   <svg class="icon"><use href="#i-arrow-right"/></svg>
-                  <span>Source row <span lang="zh-CN">来源行</span></span>
+                  <span><span class="i18n-en">Source row</span> <span lang="zh-CN">来源行</span></span>
                 </div>
               </div>
             </div>
-            <h4>Reconciliation sample</h4>
+            <h4 class="i18n-en">Reconciliation sample</h4>
             <p class="card-title-zh" lang="zh-CN">对账样例</p>
             <p class="card-copy">
-              Synthetic SAP vs statement. Exceptions traced to source row.
+              <span class="i18n-en">Synthetic SAP vs statement. Exceptions traced to source row.</span>
               <span class="zh" lang="zh-CN">使用合成 SAP 数据与对账单进行核对，差异已追溯至来源行。</span>
             </p>
             <div class="card-footer">
-              <span class="card-footer-note">Synthetic sample · <span lang="zh-CN">合成数据样例</span></span>
+              <span class="card-footer-note"><span class="i18n-en">Synthetic sample ·</span> <span lang="zh-CN">合成数据样例</span></span>
             </div>
           </article>
 
@@ -1792,131 +1849,131 @@
               <div class="template-preview">
                 <span class="template-count">3</span>
                 <div>
-                  <p class="template-caption">Public templates<span class="zh" lang="zh-CN">公开工作流模板</span></p>
+                  <p class="template-caption"><span class="i18n-en">Public templates</span><span class="zh" lang="zh-CN">公开工作流模板</span></p>
                   <p class="template-audit">
                     <svg class="icon"><use href="#i-check"/></svg>
-                    Edge cases fixed
+                    <span class="i18n-en">Edge cases fixed</span>
                   </p>
                   <p class="zh" lang="zh-CN" style="font-size:10px;color:var(--muted);margin-top:3px">边界情况已修复</p>
                 </div>
               </div>
             </div>
-            <h4>n8n workflow templates</h4>
+            <h4 class="i18n-en">n8n workflow templates</h4>
             <p class="card-title-zh" lang="zh-CN">n8n 工作流模板</p>
             <p class="card-copy">
-              3 public templates. Edge cases fixed after independent audit.
+              <span class="i18n-en">3 public templates. Edge cases fixed after independent audit.</span>
               <span class="zh" lang="zh-CN">3 个公开模板，经独立审查后已修复边界情况。</span>
             </p>
             <div class="card-footer">
               <a class="text-link" href="https://github.com/zpe177/n8n-workflow-templates" target="_blank" rel="noopener noreferrer">
-                View repository <span class="zh" lang="zh-CN">查看公开仓库</span>
+                <span class="i18n-en">View repository</span> <span class="zh" lang="zh-CN">查看公开仓库</span>
                 <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-                <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+                <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
               </a>
               <span class="card-footer-note">GitHub</span>
             </div>
           </article>
         </div>
-        <p class="empty-state" hidden>No matching entries in this view. Try another search or view.<span class="zh" lang="zh-CN">此视图暂无匹配条目，请更换关键词或切换视图。</span></p>
+        <p class="empty-state" hidden><span class="i18n-en">No matching entries in this view. Try another search or view.</span><span class="zh" lang="zh-CN">此视图暂无匹配条目，请更换关键词或切换视图。</span></p>
       </section>
     </section>
 
     <section class="sources" id="sources" aria-labelledby="sources-title">
       <div class="sources-heading">
         <div>
-          <h2 class="section-heading" id="sources-title">Sources <span class="zh" lang="zh-CN">来源</span></h2>
-          <p class="section-kicker">Public source register <span class="zh" lang="zh-CN">公开来源目录</span></p>
+          <h2 class="section-heading" id="sources-title"><span class="i18n-en">Sources</span> <span class="zh" lang="zh-CN">来源</span></h2>
+          <p class="section-kicker"><span class="i18n-en">Public source register</span> <span class="zh" lang="zh-CN">公开来源目录</span></p>
         </div>
-        <p class="source-total"><span id="source-visible-count">6</span> LISTED / <span lang="zh-CN">项</span></p>
+        <p class="source-total"><span id="source-visible-count">6</span> <span class="i18n-en">LISTED /</span> <span lang="zh-CN">项</span></p>
       </div>
 
       <div class="source-columns" aria-hidden="true">
-        <span>Source <span class="zh" lang="zh-CN">来源</span></span>
-        <span>Field <span class="zh" lang="zh-CN">领域</span></span>
-        <span>Last checked <span class="zh" lang="zh-CN">最后核查</span></span>
-        <span>Status <span class="zh" lang="zh-CN">状态</span></span>
+        <span><span class="i18n-en">Source</span> <span class="zh" lang="zh-CN">来源</span></span>
+        <span><span class="i18n-en">Field</span> <span class="zh" lang="zh-CN">领域</span></span>
+        <span><span class="i18n-en">Last checked</span> <span class="zh" lang="zh-CN">最后核查</span></span>
+        <span><span class="i18n-en">Status</span> <span class="zh" lang="zh-CN">状态</span></span>
       </div>
 
       <ul class="source-list" aria-label="Public sources / 公开来源列表">
         <li class="source-row" data-source>
           <a class="source-link" href="https://www.peopleperhour.com/freelance-excel-work--jobs" target="_blank" rel="noopener noreferrer">
             <span class="source-monogram" aria-hidden="true">PPH</span>
-            <span class="source-name">PeoplePerHour Excel jobs</span>
+            <span class="source-name"><span class="i18n-en">PeoplePerHour Excel jobs</span><span class="i18n-zh" lang="zh-CN">PeoplePerHour Excel 需求</span></span>
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-            <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+            <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
           </a>
-          <p class="source-field">Buyer demand <span class="zh" lang="zh-CN">买方需求</span></p>
-          <p class="source-date"><span class="source-date-label">Last checked</span><span class="sr-only">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
-          <span class="source-status"><span class="badge badge-active">Active <span class="zh" lang="zh-CN">活跃</span></span></span>
+          <p class="source-field"><span class="i18n-en">Buyer demand</span> <span class="zh" lang="zh-CN">买方需求</span></p>
+          <p class="source-date"><span class="source-date-label"><span class="i18n-en">Last checked</span></span><span class="sr-only" lang="zh-CN">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
+          <span class="source-status"><span class="badge badge-active"><span class="i18n-en">Active</span> <span class="zh" lang="zh-CN">活跃</span></span></span>
         </li>
         <li class="source-row" data-source>
           <a class="source-link" href="https://laborx.com/jobs" target="_blank" rel="noopener noreferrer">
             <span class="source-monogram" aria-hidden="true">LX</span>
-            <span class="source-name">LaborX jobs</span>
+            <span class="source-name"><span class="i18n-en">LaborX jobs</span><span class="i18n-zh" lang="zh-CN">LaborX 需求</span></span>
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-            <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+            <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
           </a>
-          <p class="source-field">Buyer demand <span class="zh" lang="zh-CN">买方需求</span></p>
-          <p class="source-date"><span class="source-date-label">Last checked</span><span class="sr-only">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
-          <span class="source-status"><span class="badge badge-active">Active <span class="zh" lang="zh-CN">活跃</span></span></span>
+          <p class="source-field"><span class="i18n-en">Buyer demand</span> <span class="zh" lang="zh-CN">买方需求</span></p>
+          <p class="source-date"><span class="source-date-label"><span class="i18n-en">Last checked</span></span><span class="sr-only" lang="zh-CN">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
+          <span class="source-status"><span class="badge badge-active"><span class="i18n-en">Active</span> <span class="zh" lang="zh-CN">活跃</span></span></span>
         </li>
         <li class="source-row" data-source>
           <a class="source-link" href="https://superteam.fun/earn" target="_blank" rel="noopener noreferrer">
             <span class="source-monogram" aria-hidden="true">ST</span>
             <span class="source-name">Superteam Earn</span>
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-            <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+            <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
           </a>
-          <p class="source-field">Web3 bounties <span class="zh" lang="zh-CN">Web3 悬赏</span></p>
-          <p class="source-date"><span class="source-date-label">Last checked</span><span class="sr-only">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
-          <span class="source-status"><span class="badge badge-active">Active <span class="zh" lang="zh-CN">活跃</span></span></span>
+          <p class="source-field"><span class="i18n-en">Web3 bounties</span> <span class="zh" lang="zh-CN">Web3 悬赏</span></p>
+          <p class="source-date"><span class="source-date-label"><span class="i18n-en">Last checked</span></span><span class="sr-only" lang="zh-CN">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
+          <span class="source-status"><span class="badge badge-active"><span class="i18n-en">Active</span> <span class="zh" lang="zh-CN">活跃</span></span></span>
         </li>
         <li class="source-row" data-source>
           <a class="source-link" href="https://agensi.com" target="_blank" rel="noopener noreferrer">
             <span class="source-monogram" aria-hidden="true">A</span>
             <span class="source-name">Agensi</span>
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-            <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+            <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
           </a>
-          <p class="source-field">Agent skills <span class="zh" lang="zh-CN">Agent 技能</span></p>
-          <p class="source-date"><span class="source-date-label">Last checked</span><span class="sr-only">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
-          <span class="source-status"><span class="badge badge-active">Active <span class="zh" lang="zh-CN">活跃</span></span></span>
+          <p class="source-field"><span class="i18n-en">Agent skills</span> <span class="zh" lang="zh-CN">Agent 技能</span></p>
+          <p class="source-date"><span class="source-date-label"><span class="i18n-en">Last checked</span></span><span class="sr-only" lang="zh-CN">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
+          <span class="source-status"><span class="badge badge-active"><span class="i18n-en">Active</span> <span class="zh" lang="zh-CN">活跃</span></span></span>
         </li>
         <li class="source-row" data-source>
           <a class="source-link" href="https://www.reddit.com/r/forhire" target="_blank" rel="noopener noreferrer">
             <span class="source-monogram" aria-hidden="true">r/</span>
             <span class="source-name">Reddit r/forhire</span>
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-            <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+            <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
           </a>
-          <p class="source-field">Buyer demand <span class="zh" lang="zh-CN">买方需求</span></p>
-          <p class="source-date"><span class="source-date-label">Last checked</span><span class="sr-only">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
-          <span class="source-status"><span class="badge">Candidate <span class="zh" lang="zh-CN">候选</span></span></span>
+          <p class="source-field"><span class="i18n-en">Buyer demand</span> <span class="zh" lang="zh-CN">买方需求</span></p>
+          <p class="source-date"><span class="source-date-label"><span class="i18n-en">Last checked</span></span><span class="sr-only" lang="zh-CN">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
+          <span class="source-status"><span class="badge"><span class="i18n-en">Candidate</span> <span class="zh" lang="zh-CN">候选</span></span></span>
         </li>
         <li class="source-row" data-source>
           <a class="source-link" href="https://news.ycombinator.com" target="_blank" rel="noopener noreferrer">
             <span class="source-monogram" aria-hidden="true">HN</span>
             <span class="source-name">Hacker News</span>
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
-            <span class="sr-only"> (opens in a new tab / 在新标签页打开)</span>
+            <span class="sr-only"><span class="i18n-en"> (opens in a new tab)</span><span class="i18n-zh" lang="zh-CN">（在新标签页打开）</span></span>
           </a>
-          <p class="source-field">Buyer demand <span class="zh" lang="zh-CN">买方需求</span></p>
-          <p class="source-date"><span class="source-date-label">Last checked</span><span class="sr-only">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
-          <span class="source-status"><span class="badge">Candidate <span class="zh" lang="zh-CN">候选</span></span></span>
+          <p class="source-field"><span class="i18n-en">Buyer demand</span> <span class="zh" lang="zh-CN">买方需求</span></p>
+          <p class="source-date"><span class="source-date-label"><span class="i18n-en">Last checked</span></span><span class="sr-only" lang="zh-CN">最后核查：</span><time datetime="2026-12-14">2026-12-14</time></p>
+          <span class="source-status"><span class="badge"><span class="i18n-en">Candidate</span> <span class="zh" lang="zh-CN">候选</span></span></span>
         </li>
       </ul>
-      <p class="empty-state" id="source-empty" hidden>No matching sources.<span class="zh" lang="zh-CN">没有匹配的来源。</span></p>
+      <p class="empty-state" id="source-empty" hidden><span class="i18n-en">No matching sources.</span><span class="zh" lang="zh-CN">没有匹配的来源。</span></p>
     </section>
 
     <aside class="footer-disclosure" id="affiliate-disclosure" aria-label="Affiliate disclosure / 联盟营销披露">
-      <strong>Affiliate disclosure <span class="zh" lang="zh-CN">联盟营销披露</span></strong>
-      <p>Affiliate links may earn commission. <span class="zh" lang="zh-CN">联盟链接可能带来佣金。</span></p>
+      <strong><span class="i18n-en">Affiliate disclosure</span> <span class="zh" lang="zh-CN">联盟营销披露</span></strong>
+      <p><span class="i18n-en">Affiliate links may earn commission.</span> <span class="zh" lang="zh-CN">联盟链接可能带来佣金。</span></p>
     </aside>
 
     <footer class="footer">
       <div>
-        <p>Updated <time datetime="2026-12-15">2026-12-15</time> · Public edition, sanitized · <a href="#affiliate-disclosure">Affiliate disclosure</a>.</p>
-        <p class="footer-zh" lang="zh-CN">更新于 2026-12-15 · 公开脱敏版 · 联盟营销披露</p>
+        <p class="i18n-en">Updated <time datetime="2026-12-15">2026-12-15</time> · Public edition, sanitized · <a href="#affiliate-disclosure">Affiliate disclosure</a>.</p>
+        <p class="footer-zh" lang="zh-CN">更新于 2026-12-15 · 公开脱敏版 · <a href="#affiliate-disclosure">联盟营销披露</a></p>
       </div>
       <span class="footer-brand" aria-hidden="true">fieldnote.</span>
     </footer>
@@ -1931,6 +1988,49 @@
       const moonIcon = document.getElementById("theme-moon");
       const sunIcon = document.getElementById("theme-sun");
       const themeMeta = document.querySelector('meta[name="theme-color"]');
+      const descriptionMeta = document.querySelector('meta[name="description"]');
+      const langZhButton = document.getElementById("lang-zh");
+      const langEnButton = document.getElementById("lang-en");
+      const headerDate = document.getElementById("header-date");
+      let currentLang = root.dataset.lang === "en" ? "en" : "zh";
+
+      const ariaLabels = [
+        [".brand", "Fieldnote 每日情报首页", "Fieldnote Intelligence Daily home"],
+        [".lang-toggle", "语言", "Language"],
+        [".kpi-strip", "当前项目指标", "Current project indicators"],
+        [".search-box", "搜索情报", "Search intelligence"],
+        ["#clear-search", "清除搜索", "Clear search"],
+        [".status-key-menu", "状态图例", "Status legend"],
+        [".tabs", "情报视图", "Intelligence views"],
+        [".source-list", "公开来源列表", "Public sources"],
+        ["#affiliate-disclosure", "联盟营销披露", "Affiliate disclosure"]
+      ];
+
+      function applyLanguage(lang, persist = true) {
+        currentLang = lang === "en" ? "en" : "zh";
+        const isEn = currentLang === "en";
+        root.dataset.lang = currentLang;
+        root.lang = isEn ? "en" : "zh-CN";
+        langZhButton.setAttribute("aria-pressed", String(!isEn));
+        langEnButton.setAttribute("aria-pressed", String(isEn));
+        document.title = isEn ? "Fieldnote — Intelligence Daily" : "每日情报 — Fieldnote";
+        descriptionMeta.content = isEn
+          ? "A public intelligence daily: verified demand, new markets, commissions, project progress, and public cases."
+          : "每日情报公开版：已验证需求、新市场、佣金与权益、项目进度与公开案例。";
+        headerDate.textContent = isEn ? "15 DEC 2026" : "2026年12月15日";
+        document.getElementById("search").placeholder = isEn ? "Search signals…" : "搜索情报与来源…";
+        ariaLabels.forEach(([selector, zh, en]) => {
+          const el = document.querySelector(selector);
+          if (el) el.setAttribute("aria-label", isEn ? en : zh);
+        });
+        if (persist) {
+          try { localStorage.setItem("fieldnote-lang", currentLang); } catch (_) {}
+        }
+        updateThemeButton();
+      }
+
+      langZhButton.addEventListener("click", () => { applyLanguage("zh"); applySearch(); });
+      langEnButton.addEventListener("click", () => { applyLanguage("en"); applySearch(); });
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 
       function getTheme() {
@@ -1939,9 +2039,9 @@
 
       function updateThemeButton() {
         const isDark = getTheme() === "dark";
-        const label = isDark
-          ? "Switch to light mode / 切换为浅色模式"
-          : "Switch to dark mode / 切换为深色模式";
+        const label = currentLang === "en"
+          ? (isDark ? "Switch to light mode" : "Switch to dark mode")
+          : (isDark ? "切换为浅色模式" : "切换为深色模式");
 
         themeButton.setAttribute("aria-label", label);
         themeButton.title = label;
@@ -2099,7 +2199,9 @@
         sourceResultsLink.hidden = !query || matchingSources === 0;
 
         searchStatus.textContent = query
-          ? `${matchingEntries} matching entries · ${matchingSources} matching sources / 匹配条目 ${matchingEntries} · 匹配来源 ${matchingSources}`
+          ? (currentLang === "en"
+              ? `${matchingEntries} matching entries · ${matchingSources} matching sources`
+              : `匹配条目 ${matchingEntries} · 匹配来源 ${matchingSources}`)
           : "";
       }
 
@@ -2153,6 +2255,7 @@
         }
       });
 
+      applyLanguage(currentLang, false);
       activateView(activeView);
       applySearch();
     })();
